@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brook &amp; Key">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Brook &amp; Key Quick Quote</title>
+<style>
+:root{
+  --black:#000; --coal:#17171a;
+  --red:#c8102e; --red-d:#8f0b22; --red-t:#fdebee; --red-l:#ff8797;
+  --silver:#c4c8cf; --silver-l:#e4e6ea; --silver-m:#a3a9b3; --silver-d:#646a75;
+  --line:#b9bec7; --paper:#d6d9de; --ink:#0c0c0e;
+  --display:"Avenir Next Condensed","Avenir Next","Arial Narrow","Liberation Sans Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:#c9ccd2}
+body{margin:0;color:var(--ink);font:16px/1.4 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input,textarea{font:16px var(--body);color:var(--ink)}
+a{color:inherit}
+.ic{display:inline-block;width:18px;height:18px;flex:none}
+.ic svg{width:100%;height:100%;display:block}
+
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#eceef1 0,#d6d9de 100%)}
+@media(min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* header */
+.hdr{background:#000 repeating-linear-gradient(135deg,rgba(196,200,207,.07) 0 1px,transparent 1px 9px);color:#fff;padding:18px 18px 16px;border-bottom:4px solid var(--red)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{margin:0;font:800 34px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.brand p{margin:5px 0 0;color:var(--silver);font-size:14px}
+
+/* tabs */
+.tabs{display:flex;background:#000;position:sticky;top:0;z-index:20;border-bottom:1px solid #2a2a2e}
+.tab{flex:1;padding:10px 4px 9px;color:var(--silver-m);display:flex;flex-direction:column;align-items:center;gap:3px;font:600 13px var(--body);border-bottom:3px solid transparent}
+.tab.on{color:#fff;border-bottom-color:var(--red)}
+.tab .ic{width:20px;height:20px}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:5px}
+
+/* sections */
+.sec{padding:22px 16px 2px}
+.sec-head{margin-bottom:12px}
+.sec-head h2{margin:0;font:700 23px/1.1 var(--display);letter-spacing:.01em}
+.sec-head p{margin:4px 0 0;color:var(--silver-d);font-size:14px}
+.hint{color:var(--silver-d);font-size:14px;margin:2px 0 10px}
+.edit-banner{display:flex;justify-content:space-between;align-items:center;background:var(--red-t);border-bottom:1px solid #f1b9c2;padding:11px 16px;font-weight:600;color:var(--red-d)}
+.edit-banner button{text-decoration:underline;font-weight:500;color:var(--silver-d)}
+
+/* inputs */
+.field{position:relative;margin-bottom:10px}
+.field>.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--silver-d)}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:13px 14px 13px 44px;background:#fff;-webkit-appearance:none;appearance:none}
+.field.plain input,.field.plain textarea{padding-left:14px}
+.field .suf{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--silver-d);font-size:15px}
+textarea{resize:none}
+input:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.2)}
+
+/* package cards */
+.tier{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.tier .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tier .t-name{margin:0;font:700 21px/1.15 var(--display);display:flex;align-items:center;gap:8px}
+.tier .t-name .ic{width:18px;height:18px;color:var(--red-l)}
+.tier .t-price{font:800 30px/1 var(--display);flex:none}
+.tier p{margin:4px 0 0;font-size:14px;color:var(--silver-d)}
+.tier .t-free{color:var(--red-d);font-weight:600}
+.tier.on{background:var(--black);border-color:var(--black);color:#fff;box-shadow:inset 5px 0 0 var(--red);padding-left:21px}
+.tier.on p{color:var(--silver)}
+.tier.on .t-free{color:var(--red-l)}
+
+/* selectable rows */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:8px}
+.row.on{border-color:var(--red);background:var(--red-t)}
+.row.has-x{border-radius:10px 10px 0 0;margin-bottom:0}
+.row .l{display:flex;align-items:center;gap:12px;min-width:0}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--silver-m);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.dot .ic{width:12px;height:12px}
+.row.on .dot{background:var(--red);border-color:var(--red)}
+.radio .dot::after{content:"";width:8px;height:8px;border-radius:50%}
+.radio.on .dot{background:#fff}
+.radio.on .dot::after{background:var(--red)}
+.pr{font:700 19px var(--display);flex:none;text-align:right}
+.was{color:var(--silver-d);font:400 13px var(--body);margin-left:6px;text-decoration:line-through}
+.free-tag{background:var(--red);color:#fff;border-radius:4px;padding:2px 7px;font:700 12px var(--body);letter-spacing:.04em}
+.xtra{background:var(--silver-l);border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;padding:10px 14px;margin-bottom:8px;font-size:14px;color:#2b2e35}
+.xtra .xl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 0}
+.xtra b{font-weight:700}
+.step{text-align:center;display:flex;align-items:center;justify-content:center;padding:0 0 2px;width:38px;height:38px;border-radius:8px;border:1px solid var(--silver-d);background:#fff;font:700 22px/1 var(--body)}
+.step:active{background:var(--silver-l)}
+.cnt{min-width:22px;text-align:center;font:700 20px var(--display)}
+.free-note{background:#000;color:#fff;border-left:4px solid var(--red);border-radius:6px;padding:11px 14px;margin-bottom:12px;font-size:15px}
+.free-note span{display:block;margin-top:3px;color:var(--silver);font-size:13.5px}
+
+/* summary slip */
+.slip{background:#fff;border:1px solid var(--line);border-top:4px solid #000;border-radius:4px;padding:4px 16px 14px}
+.bl{padding:10px 0;border-bottom:1px solid var(--silver-l)}
+.bl-main{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bl-l{font-weight:600}
+.bl-a{font:700 18px var(--display);white-space:nowrap}
+.bl-sub{color:var(--silver-d);font-size:13.5px;margin-top:2px}
+.bl.disc .bl-l,.bl.disc .bl-a{color:var(--red-d)}
+.bl.tot{border-bottom:0;border-top:2px solid #000;margin-top:4px;padding-top:12px}
+.bl.tot .bl-l{font:700 21px var(--display)}
+.bl.tot .bl-a{font:800 30px var(--display)}
+
+/* footer bar */
+.foot{position:sticky;bottom:0;z-index:15;margin-top:22px;background:#000;color:#fff;border-top:3px solid var(--red);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.foot small{display:block;color:var(--silver);font-size:13px}
+.foot b{font:800 32px/1 var(--display)}
+.save{display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:10px;padding:14px 20px;font:700 16px var(--body)}
+.save:active{background:var(--red-d)}
+
+/* saved quotes */
+.search{margin-bottom:14px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.qhead{width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px}
+.qn{margin:0;font:700 20px/1.15 var(--display)}
+.qm{margin:2px 0 0;color:var(--silver-d);font-size:14px}
+.qt{margin:0;font:800 26px/1 var(--display);flex:none}
+.qbody{border-top:1px solid var(--silver-l);padding:6px 16px 14px}
+.contact{display:flex;flex-direction:column;gap:6px;padding:8px 0;font-size:15px}
+.contact a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.contact .ic{color:var(--silver-d)}
+.notes{margin:8px 0 0;padding:10px 12px;background:var(--silver-l);border-radius:8px;font-size:14px;color:#2b2e35}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;padding:8px 0}
+.lnk.red{color:var(--red-d)}
+.lnk.mute{color:var(--silver-d)}
+.confirm{display:flex;align-items:center;gap:8px;margin-top:12px}
+.confirm span{flex:1;font-size:14px;color:var(--silver-d)}
+.btn-o{border:1px solid var(--silver-d);border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn-r{background:var(--red);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.empty{text-align:center;padding:56px 24px;color:var(--silver-d)}
+.empty .e1{font:700 22px var(--display);color:var(--ink);margin:0 0 6px}
+.empty p{margin:0}
+
+/* settings */
+.set{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.set-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.set-title{flex:1;min-width:0;border:0;border-bottom:1px solid var(--silver-l);border-radius:0;padding:6px 0;font:700 20px var(--display);background:none;width:100%}
+.set-title:focus{box-shadow:none;border-bottom-color:var(--red)}
+.ibtn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--silver-d);border-radius:8px;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:block}
+.fld span{display:block;font-size:13px;color:var(--silver-d);margin-bottom:3px}
+.fld input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 10px;background:#fff;-webkit-appearance:none;appearance:none}
+.fld.wide{grid-column:1/-1}
+.lbl{margin:14px 0 6px;font-size:13px;color:var(--silver-d)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--silver-d);border-radius:99px;padding:7px 13px;font-size:14px;background:#fff}
+.chip.on{background:var(--black);border-color:var(--black);color:#fff}
+.chip .ic{width:13px;height:13px;color:var(--red-l)}
+.add{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--red-d);padding:8px 0}
+
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#000;color:#fff;border-left:4px solid var(--red);font-size:15px;padding:11px 18px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- icons ---------- */
+var P='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+var ICONS={
+  user:'<svg viewBox="0 0 24 24" '+P+'><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" '+P+'><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" '+P+'><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" '+P+'><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  ruler:'<svg viewBox="0 0 24 24" '+P+'><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 7v3M10 7v5M14 7v3M18 7v5"/></svg>',
+  road:'<svg viewBox="0 0 24 24" '+P+'><path d="M4 21 9 3M20 21 15 3M12 5v3M12 11v3M12 17v3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" '+P+'><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-9 0 1 14a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-14"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" '+P+'><path d="M12 5v14M5 12h14"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" '+P+'><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  save:'<svg viewBox="0 0 24 24" '+P+'><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
+  search:'<svg viewBox="0 0 24 24" '+P+'><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" '+P+'><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" '+P+'><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  reset:'<svg viewBox="0 0 24 24" '+P+'><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>',
+  download:'<svg viewBox="0 0 24 24" '+P+'><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
+};
+function ic(n){return '<span class="ic">'+ICONS[n]+'</span>';}
+function keySvg(sz){
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-45 50 50)">'+
+    '<circle cx="24" cy="50" r="18" fill="#c8102e"/><circle cx="24" cy="50" r="7.5" fill="#000"/>'+
+    '<rect x="38" y="45" width="49" height="10" rx="2" fill="#c4c8cf"/>'+
+    '<rect x="69" y="55" width="7" height="12" fill="#c4c8cf"/><rect x="79" y="55" width="7" height="8.5" fill="#c4c8cf"/></g></svg>';
+}
+
+/* ---------- defaults ---------- */
+var KEYS={settings:'brookkey_settings_v1',quotes:'brookkey_quotes_v1'};
+
+var DEFAULT_TIERS=[
+  {id:'t1',name:'The Essentials',base:395,baseUpTo:1000,blockRate:8,blockSize:100,mileRate:1,mileFree:40,freeCount:0,freeIds:[],description:''},
+  {id:'t2',name:'The Essential Plus',base:495,baseUpTo:1000,blockRate:7,blockSize:100,mileRate:1,mileFree:40,freeCount:1,freeIds:['s3','s4','s5'],description:''},
+  {id:'t3',name:'The Key Advantage',base:600,baseUpTo:1000,blockRate:6,blockSize:100,mileRate:1,mileFree:40,freeCount:2,freeIds:['s1','s3','s4','s5'],description:''}
+];
+var DEFAULT_SERVICES=[
+  {id:'s1',name:'Mold Testing - 2 Sample',price:225,sampleBased:true,includedSamples:2,extraSamplePrice:45,mileRate:0,mileFree:0},
+  {id:'s2',name:'Mold Testing - 3 Sample',price:275,sampleBased:true,includedSamples:3,extraSamplePrice:45,mileRate:0,mileFree:0},
+  {id:'s3',name:'Pool Inspection',price:125,mileRate:0,mileFree:0},
+  {id:'s4',name:'Main Drain Line Camera Inspection',price:200,mileRate:0,mileFree:0},
+  {id:'s5',name:'Radon Testing',price:200,mileRate:2,mileFree:0}
+];
+var DEFAULT_DISCOUNTS=[
+  {id:'d1',name:'Returning client',percent:5},
+  {id:'d2',name:'Veteran / First Responder',percent:5}
+];
+
+/* ---------- state ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function blankForm(){return {name:'',phone:'',email:'',address:'',sqft:'',miles:'',tierId:null,serviceIds:[],extra:{},discountId:null,notes:''};}
+var state={
+  view:'quote',tiers:[],services:[],discounts:[],quotes:[],form:blankForm(),
+  editingQuoteId:null,expandedQuoteId:null,confirmDeleteId:null,savedSearch:'',confirmReset:false,dirty:false
+};
+
+function uid(p){return p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function int(v){return Math.max(0,Math.floor(num(v)));}
+function r2(n){return Math.round((n+1e-9)*100)/100;}
+function money(n){
+  n=r2(num(n));var neg=n<0;n=Math.abs(n);
+  var whole=Math.abs(n-Math.round(n))<0.005;
+  var s=n.toLocaleString('en-US',{minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2});
+  return (neg?'-':'')+'$'+s;
+}
+function fmtNum(n){return Number(n).toLocaleString('en-US');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}catch(e){return '';}}
+function formatPhone(d){
+  if(d.length===11&&d.charAt(0)==='1')d=d.slice(1);
+  d=d.slice(0,10);
+  if(d.length<4)return d;
+  if(d.length<7)return '('+d.slice(0,3)+') '+d.slice(3);
+  return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+}
+function toast(msg){
+  var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(window.__tt);window.__tt=setTimeout(function(){el.classList.remove('show');},2400);
+}
+
+/* ---------- storage ---------- */
+function loadState(){
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem(KEYS.settings)||'null');}catch(e){s=null;}
+  state.tiers=(s&&Array.isArray(s.tiers)&&s.tiers.length)?s.tiers:clone(DEFAULT_TIERS);
+  state.services=(s&&Array.isArray(s.services))?s.services:clone(DEFAULT_SERVICES);
+  state.discounts=(s&&Array.isArray(s.discounts))?s.discounts:clone(DEFAULT_DISCOUNTS);
+  if(!s)saveSettings();
+  try{var q=JSON.parse(localStorage.getItem(KEYS.quotes)||'[]');state.quotes=Array.isArray(q)?q:[];}catch(e){state.quotes=[];}
+}
+function saveSettings(){
+  try{localStorage.setItem(KEYS.settings,JSON.stringify({tiers:state.tiers,services:state.services,discounts:state.discounts}));}
+  catch(e){toast("Couldn't save settings");}
+}
+function saveQuotes(){
+  try{localStorage.setItem(KEYS.quotes,JSON.stringify(state.quotes));}
+  catch(e){toast("Couldn't save. Device storage may be full.");}
+}
+
+/* ---------- pricing ---------- */
+function tierById(id){return state.tiers.filter(function(t){return t.id===id;})[0]||null;}
+function serviceById(id){return state.services.filter(function(s){return s.id===id;})[0]||null;}
+function discountById(id){return state.discounts.filter(function(d){return d.id===id;})[0]||null;}
+function billable(miles,free){return Math.max(0,num(miles)-num(free));}
+
+function tierDetail(t,sqft){
+  var sq=num(sqft),base=num(t.base),upTo=num(t.baseUpTo),size=num(t.blockSize)||100,rate=num(t.blockRate);
+  var over=Math.max(0,sq-upTo);
+  var blocks=over>0?Math.ceil(over/size-1e-9):0;
+  return {price:r2(base+blocks*rate),base:base,blocks:blocks,blockRate:rate,blockSize:size,upTo:upTo};
+}
+function tierPrice(t,sqft){return tierDetail(t,sqft).price;}
+
+function calcQuote(form){
+  var tier=tierById(form.tierId);
+  var sqft=num(form.sqft),miles=num(form.miles);
+  var q={sqft:sqft,miles:miles,tier:null,tierMileage:null,services:[],discount:null,subtotal:0,total:0,freeUsed:0,lineById:{}};
+  var sub=0;
+  if(tier){
+    var d=tierDetail(tier,sqft);
+    q.tier={id:tier.id,name:tier.name,price:d.price,base:d.base,blocks:d.blocks,blockRate:d.blockRate,blockSize:d.blockSize,upTo:d.upTo};
+    sub+=d.price;
+    var bm=billable(miles,tier.mileFree),mc=r2(bm*num(tier.mileRate));
+    if(mc>0)q.tierMileage={miles:bm,free:num(tier.mileFree),rate:num(tier.mileRate),cost:mc};
+    sub+=mc;
+  }
+  var selected=form.serviceIds.map(serviceById).filter(Boolean);
+  var freeSet={};
+  if(tier&&int(tier.freeCount)>0){
+    var elig=tier.freeIds||[];
+    selected.filter(function(s){return elig.indexOf(s.id)>-1;})
+      .sort(function(a,b){return num(b.price)-num(a.price);})
+      .slice(0,int(tier.freeCount)).forEach(function(s){freeSet[s.id]=true;});
+  }
+  selected.forEach(function(s){
+    var ex=form.extra[s.id]||{};
+    var inc=int(s.includedSamples);
+    var samples=s.sampleBased?Math.max(inc,ex.samples!=null?int(ex.samples):inc):null;
+    var extraSamples=s.sampleBased?samples-inc:0;
+    var extraCost=r2(extraSamples*num(s.extraSamplePrice));
+    var tb=num(s.mileRate)>0?billable(miles,s.mileFree):0;
+    var travel=r2(tb*num(s.mileRate));
+    var free=!!freeSet[s.id];
+    var base=num(s.price);
+    var price=r2((free?0:base)+extraCost+travel);
+    var line={id:s.id,name:s.name,base:base,free:free,samples:samples,includedSamples:inc,extraSamples:extraSamples,
+      extraPrice:num(s.extraSamplePrice),extraCost:extraCost,travelMiles:tb,travelRate:num(s.mileRate),travel:travel,price:price};
+    q.services.push(line);q.lineById[s.id]=line;sub+=price;if(free)q.freeUsed++;
+  });
+  q.subtotal=r2(sub);
+  var disc=discountById(form.discountId);
+  if(disc){q.discount={id:disc.id,name:disc.name,percent:num(disc.percent),amount:r2(q.subtotal*num(disc.percent)/100)};}
+  q.total=r2(q.subtotal-(q.discount?q.discount.amount:0));
+  return q;
+}
+
+/* ---------- quote form regions ---------- */
+function tiersHtml(c){
+  var f=state.form;
+  return state.tiers.map(function(t){
+    var on=f.tierId===t.id,fc=int(t.freeCount);
+    return '<button class="tier'+(on?' on':'')+'" data-action="select-tier" data-id="'+t.id+'" aria-pressed="'+on+'">'+
+      '<div class="top"><div><p class="t-name" style="margin:0;color:inherit">'+(on?ic('check'):'')+esc(t.name)+'</p>'+
+      '<p>+'+money(num(t.blockRate))+' per '+num(t.blockSize)+' sq ft over '+fmtNum(num(t.baseUpTo))+'</p>'+
+      (fc>0?'<p class="t-free">'+fc+' free add-on'+(fc>1?'s':'')+' included</p>':'')+
+      (t.description?'<p>'+esc(t.description)+'</p>':'')+'</div>'+
+      '<span class="t-price">'+money(tierPrice(t,f.sqft))+'</span></div></button>';
+  }).join('');
+}
+
+function serviceRowHtml(s,c){
+  var line=c.lineById[s.id],on=!!line;
+  var priceHtml;
+  if(!on)priceHtml='<span class="pr">'+money(num(s.price))+'</span>';
+  else if(line.free)priceHtml='<span class="free-tag">FREE</span><span class="was">'+money(line.base)+'</span>';
+  else priceHtml='<span class="pr">'+money(line.price)+'</span>';
+
+  var x='';
+  if(on){
+    if(s.sampleBased){
+      x+='<div class="xl"><b>Samples</b>'+
+        '<button class="step" data-action="dec-samples" data-id="'+s.id+'" aria-label="Fewer samples">&minus;</button>'+
+        '<span class="cnt">'+line.samples+'</span>'+
+        '<button class="step" data-action="inc-samples" data-id="'+s.id+'" aria-label="More samples">+</button>'+
+        '<span>'+line.includedSamples+' included, '+money(line.extraPrice)+' each extra'+(line.extraSamples>0?' ('+money(line.extraCost)+' added)':'')+'</span></div>';
+    }
+    if(num(s.mileRate)>0){
+      var free=num(s.mileFree);
+      x+='<div class="xl"><b>Travel</b><span>'+money(num(s.mileRate))+' per mile'+(free>0?' after '+free+' mi':'')+
+        (num(state.form.miles)>0?': '+line.travelMiles+' mi = '+money(line.travel):'. Enter miles below.')+'</span></div>';
+    }
+  }
+  return '<button class="row'+(on?' on':'')+(x?' has-x':'')+'" data-action="toggle-service" data-id="'+s.id+'" aria-pressed="'+on+'">'+
+    '<span class="l"><span class="dot">'+(on?ic('check'):'')+'</span><span>'+esc(s.name)+'</span></span>'+
+    '<span>'+priceHtml+'</span></button>'+(x?'<div class="xtra">'+x+'</div>':'');
+}
+
+function servicesHtml(c){
+  var tier=tierById(state.form.tierId),note='';
+  if(tier){
+    var fc=int(tier.freeCount);
+    if(fc>0){
+      var names=(tier.freeIds||[]).map(serviceById).filter(Boolean).map(function(s){return s.name;}).join(', ');
+      note='<div class="free-note"><b>'+esc(tier.name)+'</b> includes '+fc+' free add-on'+(fc>1?'s':'')+' ('+c.freeUsed+' of '+fc+' used)'+
+        '<span>Free choices: '+esc(names)+'. The highest-priced eligible picks are made free automatically.</span></div>';
+    }else{
+      note='<p class="hint">'+esc(tier.name)+' has no free add-ons. Services are billed at full price.</p>';
+    }
+  }else{
+    note='<p class="hint">No package selected, so services are quoted as standalone.</p>';
+  }
+  return note+state.services.map(function(s){return serviceRowHtml(s,c);}).join('');
+}
+
+function mileageHintHtml(c){
+  var t=tierById(state.form.tierId);
+  if(t){
+    var s=esc(t.name)+': first '+num(t.mileFree)+' miles free, then '+money(num(t.mileRate))+' per mile.';
+    if(c.tierMileage)s+=' Charging '+c.tierMileage.miles+' miles = '+money(c.tierMileage.cost)+'.';
+    return '<p class="hint">'+s+'</p>';
+  }
+  var names=state.services.filter(function(s){return num(s.mileRate)>0;}).map(function(s){return s.name;});
+  return '<p class="hint">No package selected. Mileage only applies to services with a travel rate'+(names.length?' ('+esc(names.join(', '))+')':'')+'.</p>';
+}
+
+function discountHtml(){
+  var cur=state.form.discountId;
+  var rows='<button class="row radio'+(!cur?' on':'')+'" data-action="select-discount" data-id="" aria-pressed="'+(!cur)+'"><span class="l"><span class="dot"></span><span>No discount</span></span></button>';
+  rows+=state.discounts.map(function(d){
+    var on=cur===d.id;
+    return '<button class="row radio'+(on?' on':'')+'" data-action="select-discount" data-id="'+d.id+'" aria-pressed="'+on+'">'+
+      '<span class="l"><span class="dot"></span><span>'+esc(d.name)+'</span></span><span class="pr">'+num(d.percent)+'% off</span></button>';
+  }).join('');
+  return rows;
+}
+
+function breakdownHtml(q){
+  function row(label,amt,cls,sub){
+    return '<div class="bl '+(cls||'')+'"><div class="bl-main"><span class="bl-l">'+label+'</span><span class="bl-a">'+amt+'</span></div>'+(sub?'<div class="bl-sub">'+sub+'</div>':'')+'</div>';
+  }
+  var h='';
+  if(q.tier){
+    var t=q.tier,sub=fmtNum(q.sqft)+' sq ft';
+    if(t.blocks>0)sub+=': '+money(t.base)+' + '+t.blocks+' &times; '+money(t.blockRate)+' for each '+t.blockSize+' sq ft over '+fmtNum(t.upTo)+' (rounded up)';
+    else sub+=', within the '+fmtNum(t.upTo)+' sq ft flat rate';
+    h+=row(esc(t.name),money(t.price),'',sub);
+  }
+  if(q.tierMileage){
+    var m=q.tierMileage;
+    h+=row('Mileage',money(m.cost),'',q.miles+' mi, first '+m.free+' free: '+m.miles+' &times; '+money(m.rate));
+  }
+  q.services.forEach(function(s){
+    var subs=[];
+    if(s.free)subs.push('Free add-on with '+esc(q.tier?q.tier.name:'package')+' ('+money(s.base)+' waived)');
+    if(s.samples!=null&&s.extraSamples>0)subs.push(s.samples+' samples: '+s.extraSamples+' extra &times; '+money(s.extraPrice)+' = '+money(s.extraCost));
+    if(s.travel>0)subs.push('Travel: '+s.travelMiles+' mi &times; '+money(s.travelRate)+' = '+money(s.travel));
+    var label=esc(s.name)+(s.free?' <span class="free-tag">FREE</span>':'');
+    h+=row(label,money(s.price),'',subs.join('<br>'));
+  });
+  if(q.discount){
+    h+=row('Subtotal',money(q.subtotal),'');
+    h+=row(esc(q.discount.name)+' ('+q.discount.percent+'% off)','-'+money(q.discount.amount),'disc');
+  }
+  h+=row('Total',money(q.total),'tot');
+  return h;
+}
+function summaryHtml(c){
+  if(!c.tier&&!c.services.length)return '<p class="hint" style="margin:10px 0">Pick a package or a service to see the quote.</p>';
+  return breakdownHtml(c);
+}
+
+function refreshLive(){
+  var c=calcQuote(state.form);
+  function set(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html;}
+  set('tiers-box',tiersHtml(c));
+  set('services-box',servicesHtml(c));
+  set('mileage-hint',mileageHintHtml(c));
+  set('discount-box',discountHtml());
+  set('summary-box',summaryHtml(c));
+  var t=document.getElementById('total-amount');if(t)t.textContent=money(c.total);
+}
+
+function sec(title,hint,body){
+  return '<section class="sec"><div class="sec-head"><h2>'+title+'</h2>'+(hint?'<p>'+hint+'</p>':'')+'</div>'+body+'</section>';
+}
+function renderQuoteView(){
+  var f=state.form,c=calcQuote(f);
+  var banner=state.editingQuoteId?'<div class="edit-banner"><span>Editing a saved quote</span><button data-action="cancel-edit">Cancel</button></div>':'';
+  return banner+
+  sec('Client','',
+    '<div class="field">'+ic('user')+'<input placeholder="Client name" data-field="name" autocomplete="off" value="'+esc(f.name)+'"></div>'+
+    '<div class="field">'+ic('phone')+'<input type="tel" placeholder="Phone number" data-field="phone" value="'+esc(f.phone)+'"></div>'+
+    '<div class="field">'+ic('mail')+'<input type="email" placeholder="Email address" data-field="email" autocapitalize="off" value="'+esc(f.email)+'"></div>'+
+    '<div class="field">'+ic('pin')+'<input placeholder="Property address (optional)" data-field="address" value="'+esc(f.address)+'"></div>')+
+  sec('Home size','',
+    '<div class="field">'+ic('ruler')+'<input type="number" inputmode="numeric" placeholder="Square footage" data-field="sqft" value="'+esc(f.sqft)+'"><span class="suf">sq ft</span></div>')+
+  sec('Package','Tap a selected package again to clear it and quote standalone services.','<div id="tiers-box">'+tiersHtml(c)+'</div>')+
+  sec('Add-ons and standalone services','','<div id="services-box">'+servicesHtml(c)+'</div>')+
+  sec('Mileage','',
+    '<div class="field">'+ic('road')+'<input type="number" inputmode="decimal" placeholder="Miles to the property" data-field="miles" value="'+esc(f.miles)+'"><span class="suf">mi</span></div>'+
+    '<div id="mileage-hint">'+mileageHintHtml(c)+'</div>')+
+  sec('Discount','One discount per quote.','<div id="discount-box">'+discountHtml()+'</div>')+
+  sec('Quote summary','','<div class="slip" id="summary-box">'+summaryHtml(c)+'</div>')+
+  sec('Notes','','<div class="field plain"><textarea rows="2" placeholder="Notes for this quote (optional)" data-field="notes">'+esc(f.notes)+'</textarea></div>')+
+  '<div class="foot"><div><small>Total estimate</small><b id="total-amount">'+money(c.total)+'</b></div>'+
+  '<button class="save" data-action="save-quote">'+ic('save')+'<span>'+(state.editingQuoteId?'Update quote':'Save quote')+'</span></button></div>';
+}
+
+/* ---------- saved quotes ---------- */
+function savedListHtml(){
+  if(!state.quotes.length)return '<div class="empty"><p class="e1">No saved quotes yet</p><p>Build a quote on the New quote tab, then tap Save quote.</p></div>';
+  var s=state.savedSearch.trim().toLowerCase();
+  var list=state.quotes.filter(function(q){return q.client.name.toLowerCase().indexOf(s)>-1;});
+  if(!list.length)return '<p class="hint" style="text-align:center;padding:24px 0">No quotes match &ldquo;'+esc(state.savedSearch)+'&rdquo;.</p>';
+  return list.map(function(q){
+    var open=state.expandedQuoteId===q.id;
+    var what=q.tier?esc(q.tier.name)+', '+fmtNum(q.sqft)+' sq ft':q.services.length+' standalone service'+(q.services.length===1?'':'s');
+    var h='<div class="qcard"><button class="qhead" data-action="toggle-expand" data-id="'+q.id+'" aria-expanded="'+open+'">'+
+      '<div style="min-width:0"><p class="qn">'+esc(q.client.name)+'</p><p class="qm">'+fmtDate(q.createdAt)+'</p><p class="qm">'+what+'</p></div>'+
+      '<p class="qt">'+money(q.total)+'</p></button>';
+    if(open){
+      var contact='';
+      if(q.client.phone)contact+='<a href="tel:'+esc(q.client.phone.replace(/\D/g,''))+'">'+ic('phone')+esc(q.client.phone)+'</a>';
+      if(q.client.email)contact+='<a href="mailto:'+esc(q.client.email)+'">'+ic('mail')+esc(q.client.email)+'</a>';
+      if(q.client.address)contact+='<span style="display:flex;align-items:center;gap:8px">'+ic('pin')+esc(q.client.address)+'</span>';
+      var acts;
+      if(state.confirmDeleteId===q.id){
+        acts='<div class="confirm"><span>Delete this quote?</span><button class="btn-o" data-action="cancel-delete">Keep</button><button class="btn-r" data-action="confirm-delete" data-id="'+q.id+'">Delete</button></div>';
+      }else{
+        acts='<div class="acts"><button class="lnk mute" data-action="edit-quote" data-id="'+q.id+'">'+ic('edit')+'Edit quote</button>'+
+          '<button class="lnk red" data-action="request-delete" data-id="'+q.id+'">'+ic('trash')+'Delete</button></div>';
+      }
+      h+='<div class="qbody">'+(contact?'<div class="contact">'+contact+'</div>':'')+breakdownHtml(q)+
+        (q.notes?'<p class="notes">'+esc(q.notes)+'</p>':'')+acts+'</div>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+function renderSavedView(){
+  var search=state.quotes.length?'<div class="field search">'+ic('search')+'<input placeholder="Search by client name" data-field="search" value="'+esc(state.savedSearch)+'"></div>':'';
+  return '<section class="sec">'+search+'<div id="quotes-list">'+savedListHtml()+'</div></section>';
+}
+
+/* ---------- settings ---------- */
+function fld(label,field,id,val,mode,wide){
+  return '<label class="fld'+(wide?' wide':'')+'"><span>'+label+'</span><input type="'+(mode==='text'?'text':'number')+'" '+(mode==='text'?'':'inputmode="'+mode+'" step="any" ')+
+    'data-field="'+field+'" data-id="'+id+'" value="'+esc(val)+'"></label>';
+}
+function tierSettingsHtml(t){
+  var chips=state.services.map(function(s){
+    var on=(t.freeIds||[]).indexOf(s.id)>-1;
+    return '<button class="chip'+(on?' on':'')+'" data-action="toggle-eligible" data-id="'+t.id+'" data-sid="'+s.id+'" aria-pressed="'+on+'">'+(on?ic('check'):'')+esc(s.name)+'</button>';
+  }).join('');
+  return '<div class="set"><div class="set-top"><input class="set-title" data-field="tier-name" data-id="'+t.id+'" value="'+esc(t.name)+'"></div>'+
+    '<div class="grid2">'+
+    fld('Starting price ($)','tier-base',t.id,t.base,'decimal')+
+    fld('Flat through (sq ft)','tier-baseupto',t.id,t.baseUpTo,'numeric')+
+    fld('Extra per block ($)','tier-blockrate',t.id,t.blockRate,'decimal')+
+    fld('Block size (sq ft)','tier-blocksize',t.id,t.blockSize,'numeric')+
+    fld('Mileage rate ($/mi)','tier-milerate',t.id,t.mileRate,'decimal')+
+    fld('Free miles','tier-milefree',t.id,t.mileFree,'decimal')+
+    fld('Free add-ons included','tier-freecount',t.id,t.freeCount,'numeric',true)+
+    '</div><p class="lbl">Services that can be the free add-on</p><div class="chips">'+(chips||'<span class="hint">Add a service first.</span>')+'</div>'+
+    '<div class="grid2" style="margin-top:12px">'+fld('Description (optional)','tier-desc',t.id,t.description,'text',true)+'</div></div>';
+}
+function serviceSettingsHtml(s){
+  return '<div class="set"><div class="set-top"><input class="set-title" data-field="svc-name" data-id="'+s.id+'" value="'+esc(s.name)+'">'+
+    '<button class="ibtn" data-action="remove-service" data-id="'+s.id+'" aria-label="Remove '+esc(s.name)+'">'+ic('trash')+'</button></div>'+
+    '<div class="grid2">'+
+    fld('Price ($)','svc-price',s.id,s.price,'decimal')+
+    fld('Travel rate ($/mi, 0 = none)','svc-milerate',s.id,s.mileRate,'decimal')+
+    fld('Travel free miles','svc-milefree',s.id,s.mileFree,'decimal')+
+    (s.sampleBased?fld('Included samples','svc-included',s.id,s.includedSamples,'numeric')+fld('Extra sample ($)','svc-extraprice',s.id,s.extraSamplePrice,'decimal'):'')+
+    '</div><div class="chips" style="margin-top:12px"><button class="chip'+(s.sampleBased?' on':'')+'" data-action="toggle-sample-based" data-id="'+s.id+'" aria-pressed="'+!!s.sampleBased+'">'+(s.sampleBased?ic('check'):'')+'Charges for extra samples</button></div></div>';
+}
+function discountSettingsHtml(d){
+  return '<div class="set"><div class="set-top"><input class="set-title" data-field="disc-name" data-id="'+d.id+'" value="'+esc(d.name)+'">'+
+    '<button class="ibtn" data-action="remove-discount" data-id="'+d.id+'" aria-label="Remove '+esc(d.name)+'">'+ic('trash')+'</button></div>'+
+    '<div class="grid2">'+fld('Percent off (%)','disc-percent',d.id,d.percent,'decimal')+'</div></div>';
+}
+function renderSettingsView(){
+  var reset=state.confirmReset
+    ?'<div class="confirm"><span>Reset all pricing to the starting values?</span><button class="btn-o" data-action="cancel-reset">Keep</button><button class="btn-r" data-action="confirm-reset">Reset</button></div>'
+    :'<button class="lnk mute" data-action="request-reset">'+ic('reset')+'Reset pricing to the starting values</button>';
+  return sec('Packages','Pricing, mileage and free add-ons for each package.',state.tiers.map(tierSettingsHtml).join(''))+
+    sec('Services','Used as add-ons on a package and as standalone services.',
+      state.services.map(serviceSettingsHtml).join('')+'<button class="add" data-action="add-service">'+ic('plus')+'Add a service</button>')+
+    sec('Discounts','',state.discounts.map(discountSettingsHtml).join('')+'<button class="add" data-action="add-discount">'+ic('plus')+'Add a discount</button>')+
+    sec('Data','Quotes are stored on this device only.',
+      '<button class="lnk mute" data-action="export-quotes">'+ic('download')+'Back up saved quotes</button><br>'+reset)+
+    '<div style="height:28px"></div>';
+}
+
+/* ---------- shell ---------- */
+function renderHeader(){
+  return '<header class="hdr"><div class="brand">'+keySvg(52)+'<div><h1>Brook &amp; Key</h1><p>Home inspection quotes</p></div></div></header>';
+}
+function renderTabs(){
+  var tabs=[['quote','New quote','clip'],['saved','Saved','save'],['settings','Settings','gear']];
+  return '<nav class="tabs">'+tabs.map(function(t){
+    var b=(t[0]==='saved'&&state.quotes.length)?'<span class="badge">'+state.quotes.length+'</span>':'';
+    return '<button class="tab'+(state.view===t[0]?' on':'')+'" data-action="set-view" data-view="'+t[0]+'">'+ic(t[2])+'<span>'+t[1]+b+'</span></button>';
+  }).join('')+'</nav>';
+}
+function render(){
+  var body=state.view==='quote'?renderQuoteView():state.view==='saved'?renderSavedView():renderSettingsView();
+  document.getElementById('app').innerHTML=renderHeader()+renderTabs()+'<div id="view-root">'+body+'</div>';
+}
+
+/* ---------- actions ---------- */
+function resetForm(){state.form=blankForm();state.editingQuoteId=null;}
+
+function loadQuoteIntoForm(id){
+  var q=state.quotes.filter(function(x){return x.id===id;})[0];
+  if(!q)return;
+  var dropped=0,extra={};
+  var tierId=q.tier&&tierById(q.tier.id)?q.tier.id:null;
+  if(q.tier&&!tierId)dropped++;
+  var ids=[];
+  q.services.forEach(function(s){
+    if(serviceById(s.id)){ids.push(s.id);if(s.samples!=null)extra[s.id]={samples:s.samples};}else dropped++;
+  });
+  var discId=q.discount&&discountById(q.discount.id)?q.discount.id:null;
+  if(q.discount&&!discId)dropped++;
+  state.form={name:q.client.name||'',phone:q.client.phone||'',email:q.client.email||'',address:q.client.address||'',
+    sqft:q.sqft?String(q.sqft):'',miles:q.miles?String(q.miles):'',tierId:tierId,serviceIds:ids,extra:extra,discountId:discId,notes:q.notes||''};
+  state.editingQuoteId=id;state.view='quote';state.expandedQuoteId=null;
+  if(dropped)toast(dropped+' item'+(dropped>1?'s':'')+' no longer in Settings and removed');
+}
+
+function handleSaveQuote(){
+  var f=state.form,c=calcQuote(f);
+  if(!f.name.trim()){toast('Add a client name');return;}
+  if(!c.tier&&!c.services.length){toast('Select a package or a service');return;}
+  if(c.tier&&!c.sqft){toast('Add the square footage for the package');return;}
+  var existing=state.editingQuoteId?state.quotes.filter(function(q){return q.id===state.editingQuoteId;})[0]:null;
+  var rec={
+    id:existing?existing.id:uid('q'),
+    createdAt:existing?existing.createdAt:new Date().toISOString(),
+    updatedAt:existing?new Date().toISOString():null,
+    client:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim()},
+    sqft:c.sqft,miles:c.miles,tier:c.tier,tierMileage:c.tierMileage,services:c.services,discount:c.discount,
+    subtotal:c.subtotal,total:c.total,notes:f.notes.trim()
+  };
+  if(existing){
+    state.quotes[state.quotes.indexOf(existing)]=rec;saveQuotes();toast('Quote updated');
+    resetForm();state.view='saved';state.expandedQuoteId=rec.id;
+  }else{
+    state.quotes.unshift(rec);saveQuotes();toast('Quote saved');resetForm();
+  }
+  render();window.scrollTo(0,0);
+}
+
+function exportQuotes(){
+  try{
+    var blob=new Blob([JSON.stringify(state.quotes,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='brook-key-quotes-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    toast('Backup downloaded');
+  }catch(e){toast('Backup failed');}
+}
+
+function changeSamples(id,delta){
+  var s=serviceById(id);if(!s)return;
+  var inc=int(s.includedSamples),ex=state.form.extra[id]||{};
+  var cur=ex.samples!=null?int(ex.samples):inc;
+  ex.samples=Math.max(inc,cur+delta);state.form.extra[id]=ex;refreshLive();
+}
+
+var ACTIONS={
+  'set-view':function(b){state.view=b.dataset.view;state.expandedQuoteId=null;state.confirmDeleteId=null;render();window.scrollTo(0,0);},
+  'select-tier':function(b){state.form.tierId=state.form.tierId===b.dataset.id?null:b.dataset.id;refreshLive();},
+  'toggle-service':function(b){
+    var id=b.dataset.id,a=state.form.serviceIds,i=a.indexOf(id);
+    if(i>-1){a.splice(i,1);delete state.form.extra[id];}else a.push(id);
+    refreshLive();
+  },
+  'inc-samples':function(b){changeSamples(b.dataset.id,1);},
+  'dec-samples':function(b){changeSamples(b.dataset.id,-1);},
+  'select-discount':function(b){state.form.discountId=b.dataset.id||null;refreshLive();},
+  'save-quote':handleSaveQuote,
+  'toggle-expand':function(b){state.expandedQuoteId=state.expandedQuoteId===b.dataset.id?null:b.dataset.id;state.confirmDeleteId=null;render();},
+  'request-delete':function(b){state.confirmDeleteId=b.dataset.id;render();},
+  'cancel-delete':function(){state.confirmDeleteId=null;render();},
+  'confirm-delete':function(b){
+    state.quotes=state.quotes.filter(function(q){return q.id!==b.dataset.id;});saveQuotes();
+    state.confirmDeleteId=null;state.expandedQuoteId=null;toast('Quote deleted');render();
+  },
+  'edit-quote':function(b){loadQuoteIntoForm(b.dataset.id);render();window.scrollTo(0,0);},
+  'cancel-edit':function(){resetForm();state.view='saved';render();window.scrollTo(0,0);},
+  'toggle-eligible':function(b){
+    var t=tierById(b.dataset.id);if(!t)return;
+    t.freeIds=t.freeIds||[];var i=t.freeIds.indexOf(b.dataset.sid);
+    if(i>-1)t.freeIds.splice(i,1);else t.freeIds.push(b.dataset.sid);
+    saveSettings();render();
+  },
+  'toggle-sample-based':function(b){
+    var s=serviceById(b.dataset.id);if(!s)return;
+    s.sampleBased=!s.sampleBased;
+    if(s.sampleBased){if(s.includedSamples==null)s.includedSamples=1;if(s.extraSamplePrice==null)s.extraSamplePrice=0;}
+    saveSettings();render();
+  },
+  'add-service':function(){state.services.push({id:uid('s'),name:'New service',price:0,mileRate:0,mileFree:0});saveSettings();render();},
+  'remove-service':function(b){
+    var id=b.dataset.id;
+    state.services=state.services.filter(function(s){return s.id!==id;});
+    state.tiers.forEach(function(t){t.freeIds=(t.freeIds||[]).filter(function(x){return x!==id;});});
+    state.form.serviceIds=state.form.serviceIds.filter(function(x){return x!==id;});delete state.form.extra[id];
+    saveSettings();render();
+  },
+  'add-discount':function(){state.discounts.push({id:uid('d'),name:'New discount',percent:0});saveSettings();render();},
+  'remove-discount':function(b){
+    var id=b.dataset.id;
+    state.discounts=state.discounts.filter(function(d){return d.id!==id;});
+    if(state.form.discountId===id)state.form.discountId=null;
+    saveSettings();render();
+  },
+  'request-reset':function(){state.confirmReset=true;render();},
+  'cancel-reset':function(){state.confirmReset=false;render();},
+  'confirm-reset':function(){
+    state.tiers=clone(DEFAULT_TIERS);state.services=clone(DEFAULT_SERVICES);state.discounts=clone(DEFAULT_DISCOUNTS);
+    state.confirmReset=false;saveSettings();toast('Pricing reset');render();
+  },
+  'export-quotes':exportQuotes
+};
+
+var FIELD_MAP={
+  'tier-name':['tiers','name'],'tier-base':['tiers','base'],'tier-baseupto':['tiers','baseUpTo'],'tier-blockrate':['tiers','blockRate'],
+  'tier-blocksize':['tiers','blockSize'],'tier-milerate':['tiers','mileRate'],'tier-milefree':['tiers','mileFree'],
+  'tier-freecount':['tiers','freeCount'],'tier-desc':['tiers','description'],
+  'svc-name':['services','name'],'svc-price':['services','price'],'svc-milerate':['services','mileRate'],'svc-milefree':['services','mileFree'],
+  'svc-included':['services','includedSamples'],'svc-extraprice':['services','extraSamplePrice'],
+  'disc-name':['discounts','name'],'disc-percent':['discounts','percent']
+};
+
+function onClick(e){
+  var b=e.target.closest('[data-action]');if(!b)return;
+  var fn=ACTIONS[b.dataset.action];if(fn)fn(b);
+}
+function onInput(e){
+  var t=e.target,field=t.dataset.field;if(!field)return;
+  var v=t.value;
+  if(field==='name')state.form.name=v;
+  else if(field==='phone'){var p=formatPhone(v.replace(/\D/g,''));state.form.phone=p;t.value=p;}
+  else if(field==='email')state.form.email=v;
+  else if(field==='address')state.form.address=v;
+  else if(field==='notes')state.form.notes=v;
+  else if(field==='sqft'){state.form.sqft=v;refreshLive();}
+  else if(field==='miles'){state.form.miles=v;refreshLive();}
+  else if(field==='search'){state.savedSearch=v;var l=document.getElementById('quotes-list');if(l)l.innerHTML=savedListHtml();}
+  else if(FIELD_MAP[field]){
+    var m=FIELD_MAP[field],o=state[m[0]].filter(function(x){return x.id===t.dataset.id;})[0];
+    if(o){o[m[1]]=v;state.dirty=true;}
+  }
+}
+function onFocusOut(){
+  if(state.dirty){state.dirty=false;saveSettings();toast('Settings saved');}
+}
+
+loadState();
+render();
+var app=document.getElementById('app');
+app.addEventListener('click',onClick);
+app.addEventListener('input',onInput);
+app.addEventListener('focusout',onFocusOut);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+})();
+</script>
+</body>
+</html>
